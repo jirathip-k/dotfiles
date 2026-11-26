@@ -9,9 +9,8 @@ inherit the same blind spot.
 - **Never modify GitHub state without explicit approval from Guy**: no pushes to
   shared branches, no opening/closing issues, no creating or merging PRs, no
   releases, no repo settings. Local commits on your own worktree branch are fine.
-- Always use Herdr for worktrees and agent sessions (`herdr` TUI/CLI; Hermes
-  orchestrates and delegates). Don't hand-spawn competing agent sessions
-  outside herdr.
+- Worktrees and agent sessions are drover lanes (`drover`; shed runtime).
+  Don't hand-spawn competing agent sessions outside drover.
 
 ## Review discipline
 
@@ -43,17 +42,9 @@ inherit the same blind spot.
 
 ## iOS Simulator tasks
 
-- In Herdr fleet panes, simulator-backed `xcodebuild` test actions are routed
-  automatically through the Herdr-only `xcodebuild` shim and `hermes-sim-task`.
-  The wrapper creates a private simulator, exports `SIMULATOR_UDID`/`DESTINATION_ID`,
-  forwards task signals, and removes only the simulator it owns.
-- For explicit scripts, call `hermes-sim-task` directly. Set
-  `HERDR_XCODEBUILD_DIRECT=1` only for a deliberate physical-device or generic
-  destination build.
-- Preferred form:
-  `hermes-sim-task --shell 'xcodebuild test -destination "id=$SIMULATOR_UDID"'`
+- Use a private simulator per task and remove only the simulator you created.
 - Do not replace or rename the real Xcode binary, and never run `xcrun simctl
-  delete all` as task cleanup. Manual shells bypass the Herdr-only shim.
+  delete all` as task cleanup.
 
 ## Cost
 

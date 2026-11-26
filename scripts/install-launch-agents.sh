@@ -4,14 +4,11 @@
 #
 # launchd plists CANNOT use ~ or $HOME (no shell expansion), so every plist that
 # references a user path must be generated at install time from a template that
-# carries a __HOME__ placeholder. This keeps the dotfiles + hermes-brain repos
+# carries a __HOME__ placeholder. This keeps the dotfiles repo
 # machine-agnostic: the SAME checkout works on any Mac regardless of username.
 #
 # Covers:
-#   com.jirathip.herdr-server       (from dotfiles .tmpl)
-#   com.jirathip.hermes-dashboard   (from dotfiles .tmpl)
 #   com.jirathip.caffeinate         (no user paths — symlinked as-is, passthrough)
-#   com.hermes.agent-state-sync     (from hermes-brain .tmpl, via its installer)
 #
 # Usage:
 #   ./install-launch-agents.sh                     # generate + (re)load all
@@ -25,12 +22,9 @@ DRY_RUN=0
 
 # label=template-path — plain list (hyphenated keys break declare -A under set -u).
 TMPLS="
-com.jirathip.herdr-server=$DOTFILES_ROOT/launchd/com.jirathip.herdr-server.plist.tmpl
-com.jirathip.hermes-dashboard=$DOTFILES_ROOT/launchd/com.jirathip.hermes-dashboard.plist.tmpl
-com.jirathip.ttyd=$DOTFILES_ROOT/launchd/com.jirathip.ttyd.plist.tmpl
 "
 
-mkdir -p "$LADIR" "$HOME/.config/herdr" "$HOME/.hermes/logs"
+mkdir -p "$LADIR"
 
 # literal __HOME__ replacement — NOT sed: $HOME could contain & or | on some
 # account, and sed would interpret them (silent corruption / hard error).
@@ -78,12 +72,6 @@ done <<< "$TMPLS"
 dest="$LADIR/com.jirathip.caffeinate.plist"
 if [ "$DRY_RUN" = 0 ] && [ -f "$dest" ]; then
   reload "com.jirathip.caffeinate" "$dest" || true
-fi
-
-# agent-state-sync lives in the hermes-brain repo — delegate to its installer.
-HB_INSTALLER="$HOME/Projects/hermes-brain/scripts/install-agent-state-sync.sh"
-if [ "$DRY_RUN" = 0 ] && [ -x "$HB_INSTALLER" ]; then
-  "$HB_INSTALLER"
 fi
 
 if [ "$DRY_RUN" = 0 ]; then

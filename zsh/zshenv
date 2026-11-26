@@ -11,17 +11,24 @@ export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 # Everything below this line lives in $ZDOTDIR (.zprofile, .zshrc, ...).
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 
-# Hermes Agent CLI (managed venv). Appended, not prepended: the venv's generic
-# python/pip must not shadow user binaries in ~/.local/bin or Homebrew.
-export PATH="$PATH:$HOME/.hermes/hermes-agent/venv/bin"
-
 # Local secrets (API keys) — file is 0600 and NOT git-tracked. Sourced here in
 # ~/.zshenv (NOT .zshrc) because ~/.zshenv is read by EVERY zsh shell — login,
 # interactive, AND non-login pane shells (e.g. codex/hdr agents spawned into a
-# herdr/tmux pane). .zshrc is skipped by non-login shells, which is why BYOK
+# shed/tmux pane). .zshrc is skipped by non-login shells, which is why BYOK
 # codex models (deepseek/openrouter) were silently missing their keys.
 [[ -f "$ZDOTDIR/secrets.zsh" ]] && source "$ZDOTDIR/secrets.zsh"
 
 # Synergy: one Nx cache shared by every lane worktree (owner 2026-10-29).
 # CI is unaffected (no zshenv there; nx.json keeps .nx/cache).
 export NX_CACHE_DIRECTORY="$HOME/.cache/nx/synergy-apps"
+
+# ASCII BOAT SHELL INTEGRATION START boat
+case ":$PATH:" in
+  *":/Users/jkmacmini/.ascii/bin:"*) ;;
+  *) PATH="/Users/jkmacmini/.ascii/bin:$PATH" ;;
+esac
+export PATH
+# ASCII BOAT SHELL INTEGRATION END boat
+. "$HOME/.cargo/env"
+. "/Users/jkmacmini/services/actions-runner-cooee/toolchain/cargo/env"
+. "/Users/jkmacmini/services/actions-runner-cooee/_work/_tool/cooee/cargo/env"

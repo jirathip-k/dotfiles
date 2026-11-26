@@ -5,8 +5,8 @@
 # Covers:
 #   1. Homebrew packages + casks (Brewfile)
 #   2. dotter deploy (symlink dotfiles into place)
-#   3. Launch agents (herdr server, caffeinate keep-awake)
-#   4. Remote Login (SSH) — required for phone attach (Moshi) over Tailscale
+#   3. Launch agents (caffeinate keep-awake)
+#   4. Remote Login (SSH) — for phone shells (Moshi) over Tailscale
 #   5. Verification
 #
 # Usage:
@@ -56,8 +56,7 @@ fi
 # ---------- 3. Launch agents ----------
 say "3/4 Launch agents"
 
-# Generate + load all machine-specific launchd plists (herdr-server,
-# hermes-dashboard, caffeinate, hermes agent-state-sync) from __HOME__ templates.
+# Generate + load all machine-specific launchd plists (caffeinate) from __HOME__ templates.
 # launchd can't expand ~, so these MUST be generated against $HOME at install
 # time. Re-runs are idempotent. --check must be read-only: dry-run only.
 if [ "$MODE" = "check" ]; then
@@ -67,12 +66,8 @@ if [ "$MODE" = "check" ]; then
   else
     fail "install-launch-agents.sh not found (deploy dotfiles first)"
   fi
-  [ -x "$REPO_ROOT/scripts/link-herdr-tools.sh" ] \
-    && "$REPO_ROOT/scripts/link-herdr-tools.sh" --dry-run >/dev/null \
-    && ok "herdr tools: symlink targets resolve" || fail "herdr tools: missing or unresolvable"
 else
   "$REPO_ROOT/scripts/install-launch-agents.sh"
-  "$REPO_ROOT/scripts/link-herdr-tools.sh"
 fi
 
 # ---------- 4. Remote Login (SSH) ----------
@@ -110,7 +105,6 @@ else
   warn "Tailscale:    not installed"
 fi
 command -v mosh >/dev/null && ok "Mosh:          $(mosh --version 2>&1 | head -n1)" || warn "Mosh:          not installed"
-command -v herdr >/dev/null && ok "herdr:         $(herdr --version 2>&1 | head -n1)" || warn "herdr:         not installed"
 
 echo
-echo "Next: in Moshi on iPhone → host \$(tailscale ip -4) → user \$(whoami) → Mosh → run herdr"
+echo "Next: in Moshi on iPhone → host \$(tailscale ip -4) → user \$(whoami) → Mosh"

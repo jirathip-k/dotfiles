@@ -1,4 +1,4 @@
-# ssh — SSH login-shell shim for rootshell / remote herdr
+# ssh — SSH login-shell shim
 
 Managed by [dotter](https://github.com/SuperCuber/dotter).
 
@@ -6,9 +6,9 @@ Managed by [dotter](https://github.com/SuperCuber/dotter).
 
 ## Purpose
 
-SSH non-login shells skip `.zprofile`, so `~/.local/bin` (herdr) and
-Homebrew are missing from PATH — `herdr` is "command not found" in
-rootshell (iPhone) or any plain ssh session. This shim exports the full
+SSH non-login shells skip `.zprofile`, so `~/.local/bin` (drover, shed) and
+Homebrew are missing from PATH in rootshell (iPhone) or any plain ssh
+session. This shim exports the full
 PATH and execs `/bin/zsh -l`, making SSH sessions behave like local
 login shells.
 
@@ -29,6 +29,6 @@ login shells.
 ## Verify
 
 ```
-ssh localhost 'which herdr'   # → /Users/jirathip/.local/bin/herdr
+ssh localhost 'which drover'   # → ~/.local/bin/drover
 ```
 

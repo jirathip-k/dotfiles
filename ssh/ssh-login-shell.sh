@@ -1,6 +1,6 @@
 #!/bin/bash
-# sshd ForceCommand shim: guarantee herdr + Homebrew PATH for SSH logins
-# (rootshell phone sessions, herdr --remote, plain ssh).
+# sshd ForceCommand shim: guarantee ~/.local/bin + Homebrew PATH for SSH logins
+# (rootshell phone sessions, plain ssh).
 # Deployed by dotter to ~/.local/bin/ssh-login-shell.sh.
 # Local shells (Terminal, rootshell Mac local tab) are unaffected — sshd
 # only runs this for incoming SSH sessions.

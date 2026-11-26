@@ -16,7 +16,7 @@ Personal macOS dev environment — **zsh + Ghostty + Neovim**, managed with
 | `tmux/` | `~/.config/tmux/tmux.conf` | tmux |
 | `claude/` | `~/.claude/settings.json`, `~/.claude/CLAUDE.md` | Claude Code settings + global memory |
 | `opencode/` | `~/.config/opencode/opencode.jsonc`, `instructions.md` | opencode config (DeepSeek, YOLO permissions) |
-| `launchd/` | `~/Library/LaunchAgents/` | Launch agents (herdr server, keep-awake) |
+| `launchd/` | `~/Library/LaunchAgents/` | Launch agents (keep-awake, sshd) |
 | `scripts/` | — | Helper scripts (run from repo, not deployed) — `setup-mac.sh` for new machines |
 | `Brewfile` | — | All Homebrew packages/casks |
 
@@ -50,9 +50,22 @@ One script does the full machine bring-up — idempotent, run it any time:
 ~/Projects/dotfiles/scripts/setup-mac.sh --check  # verify only, changes nothing
 ```
 
-`--check` reports each subsystem (launch agents, SSH, Tailscale, Mosh,
-herdr). The full run prompts for sudo once (only needed for the SSH step —
+`--check` reports each subsystem (launch agents, SSH, Tailscale, Mosh). The full run prompts for sudo once (only needed for the SSH step —
 Remote Login can't be enabled by an agent).
+
+## Headless Mac (always-on server)
+
+For a Mac that must come back by itself after a restart or power cut (the
+Mini): FileVault off, auto-login, screen locked right after login, power-on
+after a power cut. Trade-off: whoever holds the Mac can read its disk.
+
+```sh
+~/Projects/dotfiles/scripts/headless-mac.sh              # show state, changes nothing
+~/Projects/dotfiles/scripts/headless-mac.sh --dry-run    # print what apply would run
+~/Projects/dotfiles/scripts/headless-mac.sh apply --reboot
+```
+
+Works over SSH; fdesetup/sysadminctl prompt for the login password.
 
 ## Launch agents
 
@@ -62,14 +75,9 @@ machine-specific plists live in `launchd/` as `*.plist.tmpl` templates with a
 `__HOME__` placeholder. `scripts/install-launch-agents.sh` generates the real
 plists into `~/Library/LaunchAgents/` and (re)loads them:
 
-- `com.jirathip.herdr-server` → `launchd/com.jirathip.herdr-server.plist.tmpl`
-- `com.jirathip.hermes-dashboard` → `launchd/com.jirathip.hermes-dashboard.plist.tmpl`
 - `com.jirathip.caffeinate` — no user paths, plain `.plist` (symlinked via dotter)
-- `com.hermes.agent-state-sync` — generated from the hermes-brain repo's
-  template (delegated to `~/Projects/hermes-brain/scripts/install-agent-state-sync.sh`)
 
-`setup-mac.sh` runs this installer on every bring-up, and also links the
-`herdr-*` console tools into `~/.local/bin` via `scripts/link-herdr-tools.sh`.
+`setup-mac.sh` runs this installer on every bring-up.
 
 Manual reload (needs a user terminal — the gateway blocks launchctl from
 inside itself):
@@ -81,57 +89,28 @@ inside itself):
 
 | Agent | Purpose |
 |---|---|
-| `com.jirathip.herdr-server` | herdr server daemon — keeps agent sessions/panes alive across logout & reboot |
-| `com.jirathip.caffeinate` | runs `caffeinate -dimsu` from login — no idle sleep while plugged in |
-| `com.jirathip.hermes-dashboard` | Hermes web dashboard — `hermes dashboard --no-open --host 0.0.0.0 --port 9119`, auth-gated (dashboard.basic_auth in config.yaml), tailnet-reachable at `http://<mac>.tail*.ts.net:9119` |
-
-The dashboard binds 0.0.0.0 and REQUIRES an auth provider — set
-`hermes config set dashboard.basic_auth.username <user>` +
-`password_hash` (via `plugins.dashboard_auth.basic.hash_password`) before
-first bootstrap, or the job exits with "Refusing to bind dashboard to
-0.0.0.0 — no auth providers are registered".
+| `com.jirathip.caffeinate` | runs `caffeinate -imsu` from login — no idle sleep while plugged in (the display may sleep) |
 
 Verify: `launchctl list | grep jirathip`.
 
 Notes: closing the lid still sleeps a MacBook unless it's in clamshell mode
 with power + display; on battery, macOS may sleep anyway.
 
-## Agent runtime: Herdr (Orca retired)
+## Agent runtime: drover + shed
 
-Decision (2026-08-15): **Orca retired** (Electron RAM overhead); agent
-worktrees and sessions now run under [Herdr](https://herdr.dev)
-(`~/.local/bin/herdr`, v0.7.5) — persistent panes survive agent crashes, and
-`herdr --remote` enables SSH attach from another device (Mac mini/VPS) with
-no workflow changes. Former Orca workspaces were recreated as herdr tabs
-grouped by project.
+Agent lanes run under drover (fleet tool) on the shed runtime; drover's own
+launch agents (`dev.drover.*`, `dev.shed.serve`) are installed by drover, not
+this repo. Herdr, Hermes and Orca are retired.
 
-Workflow rules:
+## Remote shell from iPhone (Moshi)
 
-- One worktree → one agent → one tool (never two worktree managers over the
-  same repo).
-- Hermes orchestrates and delegates; herdr hosts the agent sessions.
-- Long-running runs (soaks, endurance tests) stay in herdr panes — they
-  survive via the launch agents above.
-
-Known gaps (accepted):
-
-- Simulator + Xcode + computer-use remain macOS-bound; a headless Linux box
-  can't run the iOS build/test loop.
-- Reattach from another device requires Remote Login (SSH) enabled on the Mac.
-
-Revisit if: you need agent execution on a headless box for non-iOS work, or
-want remote reattach over SSH without keeping the MacBook awake.
-
-## Remote attach from iPhone (Moshi)
-
-[Moshi](https://getmoshi.app) — iOS terminal for herdr/tmux over SSH/MOSH.
-Full interactive herdr TUI from the phone, anywhere.
+[Moshi](https://getmoshi.app) — iOS terminal over SSH/MOSH, from anywhere.
 
 Prereqs (all in this repo except two macOS settings):
 
 1. **Tailscale** — `brew "tailscale"` (CLI `tailscaled` variant) in Brewfile; Mac + iPhone on
    the same tailnet. Never the GUI cask/app: it conflicts with the CLI and the App Store
-   variant cannot run `tailscale serve`, which the herdsman board depends on.
+   variant cannot run `tailscale serve`, which drover's page depends on.
    Get the Mac's tailnet address: `tailscale ip -4` (or MagicDNS name from
    `tailscale status`).
 2. **Remote Login (SSH)** — custom `com.jirathip.sshd` LaunchDaemon
@@ -141,14 +120,12 @@ Prereqs (all in this repo except two macOS settings):
    are reused, no keygen needed. Installed by `setup-mac.sh` step 4; the
    sudo part can't be scripted by an agent (one-time manual approval).
 3. **Mosh server** — `brew "mosh"` in Brewfile.
-4. **herdr server** — LaunchAgent in `launchd/` (see Launch agents section above).
 
 Phone connection (Moshi):
 
 - Host: Mac's tailnet IP (`100.x.x.x`, e.g. `100.67.222.5`) or MagicDNS name
 - User: `jirathip`
 - Protocol: Mosh (SSH fallback)
-- Then run `herdr` — same server/panes as the desktop.
 
 Note: tailnet IPs are stable per device but re-run `tailscale ip -4` if the
 Mac changes identity. New machine: run `scripts/setup-mac.sh` (covers brew

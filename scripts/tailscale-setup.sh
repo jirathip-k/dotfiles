@@ -36,8 +36,6 @@ fi
 #    NOTE: hostname follows the NODE name, so on a new node (re-auth) the
 #    -1/-2 suffix changes. Update DNS references below if the node was renamed.
 $TS serve --bg --https=443  http://127.0.0.1:8474  # corrald board
-$TS serve --bg --https=8443 http://127.0.0.1:8787  # hermes-webui (Hermex)
-$TS serve --bg --https=8446 http://127.0.0.1:7878  # hindsight control center
 
 # 5) Verify
 echo "--- serve routes ---"
