@@ -22,6 +22,15 @@ export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 # CI is unaffected (no zshenv there; nx.json keeps .nx/cache).
 export NX_CACHE_DIRECTORY="$HOME/.cache/nx/synergy-apps"
 
+# ~/.local/bin for every shell, not only login ones: a plain `ssh host cmd` runs
+# a non-login zsh that skips .zprofile, so tools installed there (shed, drover,
+# claude) were "command not found" — shed's machine links run `shed connect`
+# this way. Appended, so nothing already on PATH is shadowed.
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$PATH:$HOME/.local/bin" ;;
+esac
+
 # ASCII BOAT SHELL INTEGRATION START boat
 case ":$PATH:" in
   *":/Users/jkmacmini/.ascii/bin:"*) ;;
