@@ -19,6 +19,7 @@ Personal macOS dev environment — **zsh + Ghostty + Neovim**, managed with
 | `launchd/` | `~/Library/LaunchAgents/` | Launch agents (keep-awake, sshd) |
 | `scripts/` | — | Helper scripts (run from repo, not deployed) — `setup-mac.sh` for new machines |
 | `Brewfile` | — | All Homebrew packages/casks |
+| `tailscale/` | — | Tailnet policy (`policy.hujson`), applied by GitHub Actions, not deployed |
 
 `vial/` holds the [Vial](https://get.vial.today) keymap backup for the Corne
 keyboard (`corne-choc.vil`) — versioned here, not deployed by dotter.
@@ -178,6 +179,18 @@ inlay hints, `<leader>m` format.
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 tmux source ~/.config/tmux/tmux.conf   # then prefix + I to install plugins
 ```
+
+## Tailscale policy
+
+The tailnet policy (access rules, Tailscale SSH, Funnel) lives in
+`tailscale/policy.hujson`. Edit it here, never in the admin console: a merge to
+`main` overwrites the console.
+
+- A pull request that changes it runs the policy's tests (`.github/workflows/tailscale.yml`).
+- A push to `main` applies it to the tailnet.
+- The workflow signs in with a Tailscale federated identity (GitHub's OIDC token),
+  so no Tailscale key is stored. Repo secrets: `TS_OAUTH_ID` and `TS_AUDIENCE`
+  (the identity's client ID and audience) and `TS_TAILNET` (`jirathip-k.github`).
 
 ## Managing dotfiles
 

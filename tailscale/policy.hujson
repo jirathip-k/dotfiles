@@ -1,0 +1,27 @@
+// Tailnet policy for jirathip-k.github, applied by .github/workflows/tailscale.yml.
+// Edit here, not in the admin console: a merge to main overwrites the console.
+{
+	// Allow all connections between my devices.
+	"grants": [
+		{"src": ["*"], "dst": ["*"], "ip": ["*"]},
+	],
+
+	// Tailscale SSH: my own devices can SSH into each other as a non-root user,
+	// without a browser check, so shed's machine links can reconnect unattended.
+	"ssh": [
+		{
+			"action": "accept",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot"],
+		},
+	],
+
+	// Funnel: tailnet members control Funnel for their own devices.
+	"nodeAttrs": [
+		{
+			"target": ["autogroup:member"],
+			"attr":   ["funnel"],
+		},
+	],
+}
