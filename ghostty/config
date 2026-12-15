@@ -19,7 +19,7 @@ mouse-hide-while-typing = true
 # Cursor
 cursor-style = block
 cursor-style-blink = false
-shell-integration-features = cursor,sudo,title
+shell-integration-features = cursor,sudo,title,ssh-terminfo,ssh-env
 
 # Shell — force zsh as a login shell (don't depend on inherited $SHELL).
 command = /bin/zsh -l
