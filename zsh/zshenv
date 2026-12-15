@@ -48,5 +48,3 @@ esac
 export PATH
 # ASCII BOAT SHELL INTEGRATION END boat
 . "$HOME/.cargo/env"
-. "/Users/jkmacmini/services/actions-runner-cooee/toolchain/cargo/env"
-. "/Users/jkmacmini/services/actions-runner-cooee/_work/_tool/cooee/cargo/env"
