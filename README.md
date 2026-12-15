@@ -103,6 +103,37 @@ Agent lanes run under drover (fleet tool) on the shed runtime; drover's own
 launch agents (`dev.drover.*`, `dev.shed.serve`) are installed by drover, not
 this repo. Herdr, Hermes and Orca are retired.
 
+### External NVMe on the Mac mini (build caches only)
+
+An external NVMe once hung after hours to days of drover builds: every
+`open()` on `/Volumes/NVMe` blocked, lanes and `drover tick` froze, and it
+could not be ejected remotely. A process blocked on a dead disk cannot be
+killed. Likely causes, most likely first: the enclosure overheating or its
+USB bridge chip locking up under cargo's nonstop small-file writes; disk
+sleep the bridge never wakes from; Spotlight or Time Machine indexing
+millions of build files.
+
+If one goes back in:
+
+- Put only rebuildable data on it: the CI cache
+  (`~/.local/state/drover/pipelines/cache`) and lane build folders
+  (`<root>/.build`). Never worktrees or drover's state, so a hang costs
+  rebuilds, not work.
+- Turn off disk sleep and indexing, and leave it out of Time Machine:
+
+  ```sh
+  sudo pmset -a disksleep 0
+  sudo mdutil -i off /Volumes/NVMe
+  ```
+
+- Prefer a Thunderbolt enclosure with a heatsink over a plain USB-C one.
+- If it hangs anyway: drop it from `[hosts.mini] roots` in drover's
+  fleet.toml so new lanes go to the internal disk, then force-unmount or
+  replug at the machine.
+
+Disk use on the internal disk is capped by drover itself (drover#2329: CI
+cache budget; drover#2337: one shared build cache for lanes and CI).
+
 ## Remote shell from iPhone (Moshi)
 
 [Moshi](https://getmoshi.app) — iOS terminal over SSH/MOSH, from anywhere.
