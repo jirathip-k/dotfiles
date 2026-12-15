@@ -11,6 +11,15 @@ export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 # Everything below this line lives in $ZDOTDIR (.zprofile, .zshrc, ...).
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 
+# UTF-8 locale for every shell, including ones started over SSH. sshd keeps the
+# LANG the client sends, and a Mac set to region Thailand sends en_TH.UTF-8,
+# which macOS has no locale for. In the resulting C locale zsh counts ❯ and Nerd
+# Font icons as 3 columns, so the prompt redraws in the wrong place and typed
+# text shows up doubled. Fall back when LANG is unset or names a missing locale.
+if [[ $OSTYPE == darwin* && ( -z $LANG || ! -d /usr/share/locale/$LANG ) ]]; then
+  export LANG=en_US.UTF-8
+fi
+
 # Local secrets (API keys) — file is 0600 and NOT git-tracked. Sourced here in
 # ~/.zshenv (NOT .zshrc) because ~/.zshenv is read by EVERY zsh shell — login,
 # interactive, AND non-login pane shells (e.g. codex/hdr agents spawned into a
